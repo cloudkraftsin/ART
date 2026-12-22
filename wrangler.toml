@@ -5,7 +5,7 @@ compatibility_date = "2026-12-22"
 [[d1_databases]]
 binding = "DB"
 database_name = "vendor-portal-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "5eaabf15-4fd7-4feb-b3a0-4f9658107c8e"
 migrations_dir = "migrations"
 
 [assets]
