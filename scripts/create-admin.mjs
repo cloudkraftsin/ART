@@ -1,0 +1,16 @@
+import { webcrypto } from 'node:crypto';
+import { createInterface } from 'node:readline/promises';
+const rl = createInterface({input:process.stdin,output:process.stdout});
+const email = (await rl.question('Admin email: ')).trim().toLowerCase();
+const name = (await rl.question('Admin display name: ')).trim() || 'Administrator';
+const password = await rl.question('Admin password (12+ characters): ');
+rl.close();
+if (!email || password.length < 12) throw new Error('Valid email and 12+ character password required.');
+const enc = new TextEncoder();
+const salt = webcrypto.getRandomValues(new Uint8Array(16));
+const key = await webcrypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+const bits = await webcrypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:210000,hash:'SHA-256'},key,256);
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const hash = `pbkdf2$210000$${hex(salt)}$${hex(bits)}`;
+const esc = s => s.replaceAll("'","''");
+console.log(`\\nRun this SQL in your Cloudflare D1 console:\\nINSERT INTO users (id,email,name,password_hash,role) VALUES ('${crypto.randomUUID()}','${esc(email)}','${esc(name)}','${hash}','admin');`);
